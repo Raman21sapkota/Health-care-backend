@@ -3,10 +3,10 @@ import cors from "cors"
 import helmet from "helmet";
 import errorHandler from "./middleware/errorHandler.js";
 
-import authRoute from "./routes/auth.route.js"
-import patientRoute from "./routes/patient.route.js"
-import doctorRoute from  "./routes/doctor.route.js"
-import mappingRoute from "./routes/patient-doctor-map.route.js"
+import authRoute from "./routes/authRoute.js"
+import patientRoute from "./routes/patientRoute.js"
+import doctorRoute from  "./routes/doctorRoute.js"
+import mappingRoute from "./routes/patientDoctorMapRoute.js"
 
 export function setupExpressApp() {
     const app = express();

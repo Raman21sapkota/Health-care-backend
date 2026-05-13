@@ -1,24 +1,14 @@
+import { doctorRepository } from "../repositories/index.js";
 
 export class DoctorService {
 
-    constructor(doctorDBModel){
-        this.Doctor = doctorDBModel;
-    }
-
     async create(user, doctorData) {
         try {
-            const existingDoctor = await this.Doctor.findOne({
-                where: {
-                    email: doctorData.email,
-                    userId: user.id
-                },
-            })
+            const existingDoctor = await doctorRepository.findByEmailAndUser(doctorData.email, user.id)
             if (existingDoctor) {
                 throw new Error('Doctor already exists');
             }
-            const doctor = await this.Doctor.create(
-                { userId: user.id, ...doctorData }
-            )
+            const doctor = await doctorRepository.create({ userId: user.id, ...doctorData })
             return doctor;
         } catch (error) {
             console.error("Error in doctor creation:", error.message);
@@ -28,12 +18,7 @@ export class DoctorService {
 
     async findAll(user) {
         try {
-            const doctors = await this.Doctor.findAll({
-                where: {
-                    userId: user.id
-                }
-            })
-            return doctors;
+            return await doctorRepository.findAllByUser(user.id)
         } catch (error) {
             console.error("Error in doctor creation:", error.message);
             throw error;
@@ -42,12 +27,7 @@ export class DoctorService {
 
     async findOne(user, doctorId) {
         try {
-            const doctor = await this.Doctor.findOne({
-                where: {
-                    id: doctorId,
-                    userId: user.id
-                }
-            });
+            const doctor = await doctorRepository.findByIdAndUser(doctorId, user.id);
             if (!doctor) {
                 throw new Error('Doctor doesnot exist');
             }
@@ -60,23 +40,14 @@ export class DoctorService {
 
     async updateOne(user, doctorData, doctorId) {
         try {
-            const doctor = await this.Doctor.findOne({
-                where: {
-                    id: doctorId,
-                    userId: user.id
-                }
-            });
+            const doctor = await doctorRepository.updateByIdAndUser(doctorId, user.id, doctorData);
             if (!doctor) {
                 throw new Error('Doctor doesnot exist');
             }
-            doctor.set({
-                ...doctorData
-            })
-            await doctor.save();
             return doctor;
         } catch (error) {
             console.log('Error while updating doctor information', error);
-             if (error.name === 'SequelizeUniqueConstraintError') {
+             if (error.code === 'P2002') {
                 throw new Error('Email already exists');
             }
             throw error;
@@ -85,16 +56,10 @@ export class DoctorService {
 
     async deleteOne(user, doctorId) {
         try {
-            const doctor = await this.Doctor.findOne({
-                where: {
-                    id: doctorId,
-                    userId: user.id
-                }
-            });
-            if (!doctor) {
+            const result = await doctorRepository.deleteByIdAndUser(doctorId, user.id);
+            if (!result) {
                 throw new Error('Doctor Doesnot exist');
             }
-            await doctor.destroy();
         } catch (error) {
             console.log('Error while deleting a doctor', error.message);
             throw error;
